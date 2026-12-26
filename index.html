@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Mock Interview Career Coach</title>
+<style>
+:root{--navy:#172554;--blue:#3156d9;--pale:#eef2ff;--ink:#172033;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:var(--ink)}
+header{background:linear-gradient(120deg,#172554,#3156d9);color:white;padding:28px 18px}
+.wrap{max-width:960px;margin:auto}.brand{font-size:14px;letter-spacing:1.5px;font-weight:bold;opacity:.85}
+header h1{font-size:clamp(28px,5vw,42px);margin:12px 0 8px}header p{margin:0;color:#dbeafe;line-height:1.5}
+main{max-width:960px;margin:28px auto;padding:0 16px}.card{background:white;border-radius:16px;padding:24px;box-shadow:0 8px 28px #17255412;margin-bottom:18px}
+h2{margin:0 0 12px;color:var(--navy)}.muted{color:var(--muted);line-height:1.55}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;border-radius:10px;padding:12px 16px;border:0}
+button{background:var(--blue);color:white;font-weight:bold;cursor:pointer}button.secondary{background:#e8edff;color:var(--navy)}button:disabled{opacity:.5;cursor:not-allowed}
+select{border:1px solid #cbd5e1;background:white;min-width:180px}
+label{font-weight:bold;display:block;margin:16px 0 8px}
+textarea{width:100%;min-height:150px;border:1px solid #cbd5e1;border-radius:10px;padding:14px;font:inherit;resize:vertical}
+.hidden{display:none}.pill{display:inline-block;background:var(--pale);color:var(--navy);padding:7px 11px;border-radius:30px;font-size:13px;font-weight:bold}
+.timer{font-size:24px;font-weight:bold;color:#b45309}.question{font-size:21px;line-height:1.45;margin:18px 0}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.stat{background:#f1f5ff;border-radius:12px;padding:16px}.stat strong{font-size:26px;color:var(--blue);display:block;margin-bottom:5px}
+.progress{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:#3156d9;width:0}
+footer{text-align:center;color:#64748b;padding:18px;font-size:13px}
+ul{line-height:1.8}.feedback{background:#f8fafc;border-left:4px solid var(--blue);padding:14px;border-radius:8px;line-height:1.6}
+@media(max-width:600px){.card{padding:18px}header{padding:24px 18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">CAREER PREPARATION PLATFORM</div>
+  <h1>AI Mock Interview Career Coach</h1>
+  <p>Practice interview questions, track your answers and get instant practice feedback.</p>
+</div></header>
+<main>
+<section class="card" id="home">
+  <span class="pill">STUDENT PRACTICE TOOL</span>
+  <h2 style="margin-top:16px">Ready for your interview?</h2>
+  <p class="muted">Choose an interview type and practise one question at a time. You will get a practice score and suggestions at the end.</p>
+  <label for="category">Choose interview category</label>
+  <select id="category"><option value="HR">HR Interview</option><option value="Technical">Technical Interview</option></select>
+  <div class="row" style="margin-top:18px"><button id="startBtn">Start Mock Interview</button><span class="muted">5 questions · 2 minutes per question</span></div>
+</section>
+<section class="card hidden" id="interview">
+  <div class="row" style="justify-content:space-between">
+    <span class="pill" id="categoryTag">HR INTERVIEW</span>
+    <span class="timer" id="timer">02:00</span>
+  </div>
+  <div class="progress"><span id="progressBar"></span></div>
+  <p class="muted" id="questionCount">Question 1 of 5</p>
+  <div class="question" id="questionText"></div>
+  <label for="answer">Your answer</label>
+  <textarea id="answer" placeholder="Type your answer here..."></textarea>
+  <div class="row" style="justify-content:space-between;margin-top:14px">
+    <span class="muted" id="timeHint">Your answer is saved when you submit.</span>
+    <button id="submitBtn">Submit Answer</button>
+  </div>
+</section>
+<section class="card hidden" id="result">
+  <span class="pill">INTERVIEW COMPLETED</span>
+  <h2 style="margin-top:16px">Your practice report</h2>
+  <p class="muted">This is a simple rule-based practice evaluation, not a professional AI assessment.</p>
+  <div class="statgrid">
+    <div class="stat"><strong id="totalScore">0/50</strong><span>Total score</span></div>
+    <div class="stat"><strong id="averageScore">0/10</strong><span>Average score</span></div>
+    <div class="stat"><strong id="answeredCount">0/5</strong><span>Questions answered</span></div>
+  </div>
+  <h3>Feedback and suggestions</h3>
+  <div id="feedbackList"></div>
+  <div class="row" style="margin-top:20px"><button id="restartBtn">Practice Again</button><button class="secondary" onclick="window.print()">Print Report</button></div>
+</section>
+</main>
+<footer>AI Mock Interview Career Coach · College Project Demo</footer>
+<script>
+const questionBank={
+ HR:[
+ ["Tell me about yourself.","I am a B.Tech CSE student interested in web development. I have built a mock interview project, I enjoy learning new skills, and my goal is to grow as a software developer.",["student|b.tech|degree|college|graduate","project|built|develop","skill|learn|language","interest|passion|enjoy","goal|career|aim"]],
+ ["What are your strengths, and how do they help you?","I am a quick learner and a good problem solver. For example, in my project I learned a new tool quickly, which helped me finish on time.",["learn|adapt","problem|solv|analy","team|communicat|collaborat","example|project","help|improve|result|time"]],
+ ["Why do you want to join our company?","Your company works on products that match my skills. I want to learn from your team, contribute to real projects and grow in my career.",["company|organi","skill|match","learn","contribut|add value","grow|career"]],
+ ["Describe a challenge you faced and how you handled it.","In a project, we had a bug close to the deadline. I broke the problem into parts, tested each one, asked my team for help and fixed it on time. I learned to test early.",["challenge|problem|difficult|bug|issue","team|help|discuss","solv|fix|handl|plan","result|success|complet|time","learn"]],
+ ["Where do you see yourself in the next five years?","I see myself as a skilled software developer who takes on more responsibility, leads small tasks and keeps learning while adding value to the company.",["developer|engineer|role|professional","skill|expert","learn|grow","responsib|lead","company|organi|team|contribut"]],
+ ["What is your biggest weakness?","I sometimes spend too long on small details. I am improving by setting time limits and finishing the main task first.",["weak|sometimes|struggl","improv|work on|overcom","time|plan|priorit","learn|practi","example|detail|task"]],
+ ["How do you handle pressure and deadlines?","I list my tasks, do the important ones first and stay calm. If there is a risk of delay, I tell my team early.",["plan|list|schedul","priorit|important","calm|focus","team|communicat|inform","time|deadline"]],
+ ["Why should we hire you?","I have the basic technical skills, I learn quickly and I work well in a team. I will put in effort and contribute to your projects.",["skill|knowledge","learn","team","contribut|value","project|hard|effort|dedicat"]],
+ ["Describe your experience working in a team.","In my college project, I worked with teammates, took responsibility for my part, shared updates regularly and helped solve problems together.",["team","role|responsib|my part","communicat|discuss|shar|updat","help|support","project|result|complet"]],
+ ["What motivates you?","Solving real problems motivates me. When something I build helps people, I want to learn more and do better.",["solv|problem|challenge","learn","build|creat|project","help|impact|people","goal|grow|achiev"]]
+ ],
+ Technical:[
+ ["What is the difference between a process and a thread?","A process is a program in execution with its own memory. A thread is a lightweight unit inside a process and shares its memory, so communication between threads is faster.",["program|execut","memory|address space","shar","lightweight|light weight|smaller|unit","faster|communicat|overhead|switch"]],
+ ["Explain the basic concept of a database.","A database is an organised collection of data. A DBMS such as MySQL lets us store, retrieve and update it, often in tables using SQL.",["collection|organi","data","stor","retriev|access|quer|updat|manag","table|sql|dbms"]],
+ ["What is the difference between frontend and backend development?","Frontend is the part users see in the browser, built with HTML, CSS and JavaScript. Backend runs on the server and handles logic and the database.",["user|see|interface|client","html|css|javascript|react","server","database|data","logic|api|request"]],
+ ["What is an API, and why is it used?","An API is an interface that lets two applications communicate. A client sends a request and gets a response, so developers can reuse services.",["interface|application programming","communicat|connect|interact","request","response","reus|service|data"]],
+ ["What is the purpose of version control systems like Git?","Git tracks changes in code. We can commit versions, create branches, merge work, go back to an old version and collaborate with others.",["track|history|record","change|version","branch|merg","collaborat|team","restor|revert|rollback|go back|previous|old"]],
+ ["What are the four pillars of OOP?","Encapsulation, abstraction, inheritance and polymorphism. They help keep code reusable and easy to maintain.",["encapsulat","abstract","inherit","polymorph","class|object|reus"]],
+ ["What is a primary key?","A primary key is a column, or set of columns, that uniquely identifies each row in a table. It cannot be null or repeated.",["unique","identif","row|record|tuple","table|column","null"]],
+ ["What is the difference between a stack and a queue?","A stack is LIFO: we push and pop at the top. A queue is FIFO: we add at the rear and remove from the front.",["lifo|last in","fifo|first in","push|pop|top","enqueue|dequeue|front|rear","data structure|order"]],
+ ["What is the difference between HTTP and HTTPS?","HTTPS is HTTP with encryption using TLS or SSL. It keeps data secure between browser and server and uses a certificate.",["encrypt","secur","ssl|tls","certificate","browser|server|protocol|port"]],
+ ["What is a deadlock in an operating system?","A deadlock is when processes wait for each other's resources forever. It needs mutual exclusion, hold and wait, no preemption and circular wait.",["process","resource","wait","mutual exclusion|hold|preempt","circular|each other|forever"]]
+ ]
+};
+let questions=[],index=0,answers=[],scores=[],details=[],seconds=120,timerId=null;
+const $=id=>document.getElementById(id);
+function show(id){["home","interview","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function startInterview(){
+ const category=$("category").value;const pool=[...questionBank[category]];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}questions=pool.slice(0,5);details=[];index=0;answers=[];scores=[];
+ $("categoryTag").textContent=category.toUpperCase()+" INTERVIEW";show("interview");loadQuestion();
+}
+function loadQuestion(){
+ clearInterval(timerId);seconds=120;$("timer").textContent="02:00";$("answer").value="";
+ $("questionText").textContent=questions[index][0];$("questionCount").textContent=`Question ${index+1} of ${questions.length}`;
+ $("progressBar").style.width=(index/questions.length*100)+"%";
+ $("submitBtn").disabled=false;$("timeHint").textContent="Your answer is submitted automatically when time runs out.";
+ timerId=setInterval(()=>{seconds--;let m=String(Math.floor(seconds/60)).padStart(2,"0"),s=String(seconds%60).padStart(2,"0");$("timer").textContent=`${m}:${s}`;if(seconds<=0){clearInterval(timerId);submitAnswer();}},1000);
+}
+function evaluate(text,keys){
+ const t=text.toLowerCase(),words=t.split(/\s+/).filter(Boolean).length,hit=[],missed=[];
+ keys.forEach(k=>(new RegExp("\\b(?:"+k.replace(/\./g,"\\.")+")").test(t)?hit:missed).push(k.split("|")[0]));
+ let score=0;
+ if(hit.length)score=Math.round(7*Math.min(1,hit.length/4))+(words>=30?3:words>=15?2:words>=7?1:0);
+ return {score,hit,missed};
+}
+function submitAnswer(){
+ clearInterval(timerId);
+ const answer=$("answer").value.trim();answers.push(answer);
+ const r=evaluate(answer,questions[index][2]);details.push(r);scores.push(r.score);
+ index++;if(index<questions.length)loadQuestion();else showResults();
+}
+function addLine(box,label,text){
+ const p=document.createElement("p"),b=document.createElement("strong");
+ p.style.margin="6px 0";p.style.whiteSpace="pre-wrap";b.textContent=label+": ";p.append(b,text);box.appendChild(p);
+}
+function showResults(){
+ show("result");$("progressBar").style.width="100%";
+ const total=scores.reduce((a,b)=>a+b,0),n=questions.length;
+ $("totalScore").textContent=total+"/"+n*10;$("averageScore").textContent=(total/n).toFixed(1)+"/10";
+ $("answeredCount").textContent=answers.filter(a=>a).length+"/"+n;
+ $("feedbackList").innerHTML="";
+ questions.forEach(([q,model],i)=>{
+  const box=document.createElement("div"),r=details[i];box.className="feedback";box.style.margin="10px 0";
+  addLine(box,"Q"+(i+1),q);
+  addLine(box,"Score",scores[i]+"/10");
+  addLine(box,"Your answer",answers[i]||"Not answered");
+  addLine(box,"Points covered",r.hit.join(", ")||"None");
+  if(r.missed.length)addLine(box,"Points to consider",r.missed.join(", "));
+  addLine(box,"Model answer",model);
+  $("feedbackList").appendChild(box);
+ });
+}
+$("startBtn").addEventListener("click",startInterview);
+$("submitBtn").addEventListener("click",submitAnswer);
+$("restartBtn").addEventListener("click",()=>{show("home");clearInterval(timerId)});
+</script>
+</body>
+</html>
